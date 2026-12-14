@@ -62,7 +62,7 @@ Keelson is an independent tool. It is not published by, or affiliated with, any 
 
 ## What was tested, and what was not
 
-**Tested here, on Linux, without Windows and without real disks.** The library tests use in-memory disks. They check the GUID partition table bytes, NTFS boot-sector edits, the rule that refuses a shrink when allocated clusters sit past the end of a smaller disk, the rule that accepts a shrink when the metadata does fit, safety blocks (system disk, same disk twice, BitLocker, the word `ERASE`, battery), a clone that copies only the marked clusters, new disk and partition ids, and a compressed image that round-trips and fails when a byte is changed. Those tests passed: 25 tests, 0 failures.
+**Tested here, on Linux, without Windows and without real disks.** The library tests use in-memory disks. They check the GUID partition table bytes, NTFS boot-sector edits, the rule that refuses a shrink when allocated clusters sit past the end of a smaller disk, the rule that accepts a shrink when the metadata does fit, safety blocks (system disk, same disk twice, BitLocker, the word `ERASE`, battery), a clone that copies only the marked clusters, new disk and partition ids, and a compressed image that round-trips and fails when a byte is changed. Those tests passed: 36 tests, 0 failures.
 
 **Not tested in this environment.** This project was written on Linux. The WPF window was not compiled here, and it was not opened. The Windows disk calls (volume shadow copy, raw `\\.\PhysicalDriveN` reads and writes, `bcdboot`, filesystem extend) were not executed. The VHDX test below was not run.
 
