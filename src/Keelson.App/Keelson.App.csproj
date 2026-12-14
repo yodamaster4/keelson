@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Keelson</RootNamespace>
+    <AssemblyName>Keelson</AssemblyName>
+    <Version>1.0.0</Version>
+    <Product>Keelson</Product>
+    <Company>Keelson</Company>
+    <Description>Copy a Windows disk onto another drive.</Description>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\keelson.ico</ApplicationIcon>
+    <!--
+      Do not set RuntimeFrameworkVersion or a version on Microsoft.NET.ILLink.Tasks.
+      A self-contained publish lets the installed SDK choose the matching runtime packs.
+      Pinning those versions makes restore fail on a machine whose SDK wants a different pack.
+    -->
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Keelson.Core\Keelson.Core.csproj" />
+    <ProjectReference Include="..\Keelson.Windows\Keelson.Windows.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Keelson.cmd" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Always" ExcludeFromSingleFile="true" />
+  </ItemGroup>
+  <Target Name="GenerateBuildStamp" BeforeTargets="CoreCompile">
+    <Exec Command="git -C &quot;$(MSBuildProjectDirectory)&quot; rev-parse --short=12 HEAD" ConsoleToMSBuild="true" IgnoreExitCode="true" StandardOutputImportance="low">
+      <Output TaskParameter="ConsoleOutput" PropertyName="KeelsonCommitRaw" />
+    </Exec>
+    <PropertyGroup>
+      <KeelsonCommit>$([System.Text.RegularExpressions.Regex]::Match('$(KeelsonCommitRaw)', '[0-9a-fA-F]{7,40}').Value)</KeelsonCommit>
+      <KeelsonCommit Condition="'$(KeelsonCommit)' == ''">unknown</KeelsonCommit>
+      <KeelsonBuiltAt>$([System.DateTime]::UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ"))</KeelsonBuiltAt>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(IntermediateOutputPath)BuildStamp.g.cs" Overwrite="true" Lines="namespace Keelson%3B internal static class BuildStamp { public const string Version = &quot;1.0.0&quot;%3B public const string Commit = &quot;$(KeelsonCommit)&quot;%3B public const string BuiltAtUtc = &quot;$(KeelsonBuiltAt)&quot;%3B }" />
+    <ItemGroup>
+      <Compile Remove="$(IntermediateOutputPath)BuildStamp.g.cs" />
+      <Compile Include="$(IntermediateOutputPath)BuildStamp.g.cs" />
+    </ItemGroup>
+  </Target>
+</Project>

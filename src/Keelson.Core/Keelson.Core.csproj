@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>Keelson</RootNamespace>
+    <AssemblyName>Keelson.Core</AssemblyName>
+    <Version>1.0.0</Version>
+    <Description>Disk copy planning and imaging for Keelson.</Description>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+</Project>

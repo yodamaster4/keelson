@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  unit-tests:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Compile the WPF app and run tests
+        run: dotnet test Keelson.sln -c Release -p:EnableWindowsTargeting=true
+      - name: Publish the self-contained Windows exe
+        run: |
+          dotnet publish src/Keelson.App/Keelson.App.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=embedded -p:EnableWindowsTargeting=true
+          test -f src/Keelson.App/bin/Release/net8.0-windows/win-x64/publish/Keelson.exe
+          test -f src/Keelson.App/bin/Release/net8.0-windows/win-x64/publish/Keelson.cmd
+
+  windows:
+    name: Windows build, VHDX test, publish
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Unit tests and VHDX clone test
+        run: dotnet test Keelson.sln -c Release
+      - name: Publish a self-contained exe
+        run: .\publish.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Keelson-win-x64
+          path: src/Keelson.App/bin/Release/net8.0-windows/win-x64/publish/Keelson.exe
+          if-no-files-found: error
